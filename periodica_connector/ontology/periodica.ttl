@@ -1,0 +1,75 @@
+@prefix : <https://knuckles-team.github.io/ontology/connector/periodica#> .
+@prefix core: <https://knuckles-team.github.io/ontology/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Periodica classes. Every class extends the parents the declared catalog of the
+# pinned medulla release holds, through rdfs:subClassOf. The pack never imports
+# the parent ontology. The join properties carry the fleet joins the spec states.
+
+:PubchemCompound a owl:Class ;
+    rdfs:subClassOf core:ChemicalEntityTerm, core:Concept ;
+    rdfs:label "Pubchem Compound" ;
+    rdfs:comment "A pubchem compound record the connector serves." .
+
+:ChebiCompound a owl:Class ;
+    rdfs:subClassOf core:ChemicalEntityTerm, core:Concept ;
+    rdfs:label "Chebi Compound" ;
+    rdfs:comment "A chebi compound record the connector serves." .
+
+:ChEMBLMolecule a owl:Class ;
+    rdfs:subClassOf core:ChemicalEntityTerm, core:Concept ;
+    rdfs:label "Ch EMBLMolecule" ;
+    rdfs:comment "A ch emblmolecule record the connector serves." .
+
+:ChEMBLBioactivity a owl:Class ;
+    rdfs:subClassOf core:Metric, core:Concept ;
+    rdfs:label "Ch EMBLBioactivity" ;
+    rdfs:comment "A ch emblbioactivity record the connector serves." .
+
+:CERNOpenDataRecord a owl:Class ;
+    rdfs:subClassOf core:Dataset, core:Concept ;
+    rdfs:label "CERNOpen Data Record" ;
+    rdfs:comment "A cernopen data record record the connector serves." .
+
+:measuredAgainstEntity a owl:ObjectProperty ;
+    rdfs:label "measured against entity" ;
+    rdfs:comment "Links a ch emblbioactivity to the scientificentity it joins on." ;
+    rdfs:domain :ChEMBLBioactivity ;
+    rdfs:range core:ScientificEntity .
+
+:identityGroupMember a owl:ObjectProperty ;
+    rdfs:label "identity group member" ;
+    rdfs:comment "Links a pubchem compound to the identitygroup it joins on." ;
+    rdfs:domain :PubchemCompound ;
+    rdfs:range core:IdentityGroup .
+
+:synthesizedByOrganism a owl:ObjectProperty ;
+    rdfs:label "synthesized by organism" ;
+    rdfs:comment "Links a ch emblmolecule to the organism it joins on." ;
+    rdfs:domain :ChEMBLMolecule ;
+    rdfs:range core:Organism .
+
+:mineralAnalogue a owl:ObjectProperty ;
+    rdfs:label "mineral analogue" ;
+    rdfs:comment "Links a pubchem compound to the chemicalentityterm it joins on." ;
+    rdfs:domain :PubchemCompound ;
+    rdfs:range core:ChemicalEntityTerm .
+
+:chebiAnalogue a owl:ObjectProperty ;
+    rdfs:label "chebi analogue" ;
+    rdfs:comment "Links a chebi compound to the chemicalentityterm it joins on." ;
+    rdfs:domain :ChebiCompound ;
+    rdfs:range core:ChemicalEntityTerm .
+
+:publishesDataset a owl:ObjectProperty ;
+    rdfs:label "publishes dataset" ;
+    rdfs:comment "Links a cernopen data record to the dataset it joins on." ;
+    rdfs:domain :CERNOpenDataRecord ;
+    rdfs:range core:Dataset .
+
+:expressedAsMetric a owl:ObjectProperty ;
+    rdfs:label "expressed as metric" ;
+    rdfs:comment "Links a ch emblbioactivity to the metric it joins on." ;
+    rdfs:domain :ChEMBLBioactivity ;
+    rdfs:range core:Metric .
