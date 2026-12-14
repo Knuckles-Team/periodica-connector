@@ -1,0 +1,183 @@
+name: periodica
+summary: 'Chemistry, materials and physics reference: PubChem compounds, ChEBI chemical entities, ChEMBL
+  molecules and bioactivity, CERN Open Data records; CODATA constants, NIST atomic spectra and PDG particle
+  listings ride along as verified reference pages. Read-only, keyless (Materials Project would need a
+  key and is a documented pending source).'
+description: Reads chemistry, materials and physics reference data from PubChem, ChEBI, ChEMBL and CERN
+  Open Data.
+kind: rest
+upstreams:
+- prefix: pubchem
+  auth: none
+  base_url_env: PERIODICA_PUBCHEM_BASE_URL
+  record:
+    class: PubchemCompound
+    parent: ChemicalEntityTerm
+  operations:
+  - name: compound_cid_properties
+    method: GET
+    path: /rest/pug/compound/cid/{cid}/property/{properties}/JSON
+    summary: Property table for one or more CIDs.
+  - name: compound_name_synonyms
+    method: GET
+    path: /rest/pug/compound/name/{name}/synonyms/JSON
+    summary: Synonyms for a compound name.
+  - name: compound_name_cids
+    method: GET
+    path: /rest/pug/compound/name/{name}/cids/JSON
+    summary: CIDs matching a compound name.
+  - name: compound_substructure_cids
+    method: GET
+    path: /rest/pug/compound/substructure/{smiles}/cids/JSON
+    summary: Substructure search by SMILES.
+  - name: compound_fastsubstructure_cids
+    method: GET
+    path: /rest/pug/compound/fastsubstructure/{smiles}/cids/JSON
+    summary: Fast substructure search by SMILES.
+- prefix: chebi
+  auth: none
+  base_url_env: PERIODICA_CHEBI_BASE_URL
+  record:
+    class: ChebiCompound
+    parent: ChemicalEntityTerm
+  operations:
+  - name: es_search
+    method: GET
+    path: /es_search/
+    summary: Search ChEBI by term.
+    query:
+    - term
+    - page
+    - size
+  - name: compound_by_id
+    method: GET
+    path: /compound/{chebi_id}/
+    summary: ChEBI compound by id.
+  - name: ontology_children
+    method: GET
+    path: /ontology/children/{chebi_id}/
+    summary: Children of a ChEBI ontology term.
+  - name: sources_list
+    method: GET
+    path: /sources_list
+    summary: ChEBI data sources.
+- prefix: chembl_molecules
+  auth: none
+  base_url_env: PERIODICA_CHEMBL_BASE_URL
+  record:
+    class: ChEMBLMolecule
+    parent: ChemicalEntityTerm
+  operations:
+  - name: molecule_by_id
+    method: GET
+    path: /molecule/{ID}
+    summary: ChEMBL molecule by id.
+  - name: molecule_search
+    method: GET
+    path: /molecule/search
+    summary: Search ChEMBL molecules.
+    query:
+    - q
+- prefix: chembl_bioactivity
+  auth: none
+  base_url_env: PERIODICA_CHEMBL_BASE_URL
+  record:
+    class: ChEMBLBioactivity
+    parent: Metric
+  operations:
+  - name: target_by_id
+    method: GET
+    path: /target/{ID}
+    summary: ChEMBL target by id.
+  - name: target_search
+    method: GET
+    path: /target/search
+    summary: Search ChEMBL targets.
+    query:
+    - q
+  - name: assay_by_id
+    method: GET
+    path: /assay/{ID}
+    summary: ChEMBL assay by id.
+  - name: activity_by_id
+    method: GET
+    path: /activity/{ID}
+    summary: ChEMBL activity by id.
+  - name: activity_search
+    method: GET
+    path: /activity/search
+    summary: Search ChEMBL activities.
+    query:
+    - q
+- prefix: cern_opendata
+  auth: none
+  base_url_env: PERIODICA_CERN_BASE_URL
+  record:
+    class: CERNOpenDataRecord
+    parent: https://knuckles-team.github.io/ontology/core#Dataset
+  operations:
+  - name: records_search
+    method: GET
+    path: /api/records
+    summary: Search CERN Open Data portal records (InvenioRDM records API).
+    query:
+    - q
+    - size
+    - page
+  - name: record_by_id
+    method: GET
+    path: /api/records/{record_id}
+    summary: One CERN Open Data record by id (InvenioRDM records API).
+joins:
+- question: Which periodica compounds are the ligands that fieldguide proteins bind, and which concordance
+    identities resolve those proteins?
+  connectors:
+  - fieldguide-connector
+  - concordance-connector
+  keys: ChEMBL target id to UniProt accession; InChIKey and CAS to concordance QID
+  owl: ChEMBLBioactivity measuredAgainstEntity core:ScientificEntity; PubchemCompound identityGroupMember
+    core:IdentityGroup
+  properties:
+  - name: measuredAgainstEntity
+    domain: ChEMBLBioactivity
+    range: ScientificEntity
+  - name: identityGroupMember
+    domain: PubchemCompound
+    range: IdentityGroup
+  shacl: every bioactivity row names a target entity; every catalogued compound carries an identity group
+  uql: SELECT ?a ?t WHERE { ?a a pe:ChEMBLBioactivity ; pe:measuredAgainstEntity ?t }
+- question: Which periodica compounds are the natural products that fieldguide organisms synthesize, and
+    which stratigraph minerals share their chemistry?
+  connectors:
+  - fieldguide-connector
+  - stratigraph-connector
+  keys: ChEMBL molecule to taxon via natural product annotation; mineral analogue via concordance
+  owl: ChEMBLMolecule synthesizedByOrganism core:Organism; PubchemCompound mineralAnalogue core:ChemicalEntityTerm;
+    ChebiCompound chebiAnalogue core:ChemicalEntityTerm
+  properties:
+  - name: synthesizedByOrganism
+    domain: ChEMBLMolecule
+    range: Organism
+  - name: mineralAnalogue
+    domain: PubchemCompound
+    range: ChemicalEntityTerm
+  - name: chebiAnalogue
+    domain: ChebiCompound
+    range: ChemicalEntityTerm
+  shacl: every natural product names its source organism or records the absence
+  uql: SELECT ?m ?o WHERE { ?m a pe:ChEMBLMolecule ; pe:synthesizedByOrganism ?o }
+- question: Which periodica datasets carry the measurements that concordance identifies and theorema enumerates?
+  connectors:
+  - concordance-connector
+  - theorema-connector
+  keys: CERN record id to QID; dataset constants to OEIS sequences
+  owl: CERNOpenDataRecord publishesDataset core:Dataset; ChEMBLBioactivity expressedAsMetric core:Metric
+  properties:
+  - name: publishesDataset
+    domain: CERNOpenDataRecord
+    range: https://knuckles-team.github.io/ontology/core#Dataset
+  - name: expressedAsMetric
+    domain: ChEMBLBioactivity
+    range: Metric
+  shacl: every CERN record is published as a dataset; every bioactivity value carries a unit
+  uql: SELECT ?r WHERE { ?r a pe:CERNOpenDataRecord ; pe:publishesDataset ?d }
