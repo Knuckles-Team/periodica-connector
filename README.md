@@ -1,7 +1,5 @@
 # periodica-connector
 
-![PyPI - Version](https://img.shields.io/pypi/v/periodica-connector)
-![PyPI - License](https://img.shields.io/pypi/l/periodica-connector)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Knuckles-Team/periodica-connector)
 
 > MCP connector for Periodica.
@@ -49,8 +47,10 @@ Declared in `periodica_connector/connector_sources.py` and served as `connector:
 
 ## Installation
 
+The connector is not on a package index yet, so install it from the repository.
+
 ```bash
-pip install periodica-connector
+pip install "periodica-connector @ git+https://github.com/Knuckles-Team/periodica-connector"
 periodica-connector --transport stdio
 ```
 
